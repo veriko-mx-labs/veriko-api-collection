@@ -18,8 +18,8 @@ export function loadSpec() {
 }
 
 /**
- * `true` when the operation is used machine to machine: it accepts the API key
- * or it is public and asks for no authentication.
+ * `true` cuando la operación es de máquina a máquina: acepta la clave de API o
+ * es pública y no pide autenticación.
  */
 export function acceptsApiKey(operation, spec) {
   const schemes = operation.security ?? spec.security ?? [];
