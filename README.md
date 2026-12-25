@@ -121,7 +121,7 @@ npm test
 Ninguna comprobación envía peticiones. `npm test` corre:
 
 - `check:spec-public`: `spec/openapi.yaml` es el contrato público.
-- `validate`: cada petición coincide con su operación del spec: método, ruta, parámetros de consulta, cabeceras, campos del cuerpo, campos obligatorios, modo de autenticación, estados que se verifican y docs. La cabecera `X-View-As`, exclusiva del panel de administración, queda fuera de la colección.
+- `validate`: cada petición coincide con su operación del spec: método, ruta, parámetros de consulta, cabeceras, campos del cuerpo, campos obligatorios, modo de autenticación, estados que se verifican y docs.
 - `check:coverage`: la colección cubre las 76 operaciones de máquina a máquina del spec.
 - `check:prose`: el texto es llano y no usa rayas largas.
 - `check:postman-fresh`: la colección y el entorno de Postman coinciden con lo que produce el generador.
