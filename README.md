@@ -1,6 +1,6 @@
 # Colección de la API de Veriko
 
-Peticiones para la API de [Veriko](https://veriko.mx), que verifica transferencias SPEI contra el CEP de Banxico. La colección cubre las 75 operaciones que aceptan una clave de API o no piden autenticación. Está disponible como colección de [Bruno](https://www.usebruno.com/) y como exportación de Postman.
+Peticiones para la API de [Veriko](https://veriko.mx), que verifica transferencias SPEI contra el CEP de Banxico. La colección cubre las 76 operaciones que aceptan una clave de API o no piden autenticación. Está disponible como colección de [Bruno](https://www.usebruno.com/) y como exportación de Postman.
 
 La referencia completa está en [docs.veriko.mx](https://docs.veriko.mx/es). Para integrar desde código, usa el [SDK de Python](https://github.com/veriko-mx-labs/veriko-python) o el [SDK de JavaScript](https://github.com/veriko-mx-labs/veriko-js).
 
@@ -64,21 +64,21 @@ bru run getting-started --env production
 
 Cada una de las otras carpetas trae una petición por operación y lleva el nombre de su etiqueta del spec:
 
-| Carpeta           | Peticiones | Contenido                                                                                     |
-| ----------------- | ---------- | --------------------------------------------------------------------------------------------- |
-| `getting-started` | 13         | El flujo guiado de arriba. Repite operaciones de otras carpetas.                              |
-| `validations`     | 21         | Validar, listar, consultar, CEP, reintentos, purga, y las variantes en cola e idempotentes.   |
-| `beneficiaries`   | 15         | Cuentas guardadas. `imports/` trae las 8 peticiones de importación masiva.                    |
-| `webhooks`        | 10         | Endpoints, rotación del secreto, prueba y entregas.                                           |
-| `finance`         | 11         | Reportes mensuales. `cep-exports/` trae las 4 peticiones del archivo de CEP en segundo plano. |
-| `usage`           | 7          | Cuota, límites y actividad.                                                                   |
-| `insights`        | 4          | Métricas y tendencias.                                                                        |
-| `users`           | 3          | Perfil y política de reintentos predeterminada.                                               |
-| `public`          | 3          | Bancos, búsqueda de BIN y calendario SPEI. Sin clave de API.                                  |
-| `banxico-status`  | 2          | Estado del servicio y serie de tiempo.                                                        |
-| `plans`           | 2          | Catálogo público de planes. Sin clave de API.                                                 |
-| `billing`         | 1          | Suscripción activa.                                                                           |
-| `dashboard`       | 1          | Resumen de la cuenta.                                                                         |
+| Carpeta           | Peticiones | Contenido                                                                                        |
+| ----------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| `getting-started` | 13         | El flujo guiado de arriba. Repite operaciones de otras carpetas.                                 |
+| `validations`     | 22         | Validar, corregir, listar, consultar, CEP, reintentos, purga y variantes en cola o idempotentes. |
+| `beneficiaries`   | 15         | Cuentas guardadas. `imports/` trae las 8 peticiones de importación masiva.                       |
+| `webhooks`        | 10         | Endpoints, rotación del secreto, prueba y entregas.                                              |
+| `finance`         | 11         | Reportes mensuales. `cep-exports/` trae las 4 peticiones del archivo de CEP en segundo plano.    |
+| `usage`           | 8          | Cuota, límites y actividad.                                                                      |
+| `insights`        | 4          | Métricas y tendencias.                                                                           |
+| `users`           | 3          | Perfil y política de reintentos predeterminada.                                                  |
+| `public`          | 3          | Bancos, búsqueda de BIN y calendario SPEI. Sin clave de API.                                     |
+| `banxico-status`  | 2          | Estado del servicio y serie de tiempo.                                                           |
+| `plans`           | 2          | Catálogo público de planes. Sin clave de API.                                                    |
+| `billing`         | 1          | Suscripción activa.                                                                              |
+| `dashboard`       | 1          | Resumen de la cuenta.                                                                            |
 
 Los docs de cada petición listan sus parámetros de consulta. Los opcionales vienen desactivados; activa los que necesites.
 
@@ -121,8 +121,8 @@ npm test
 Ninguna comprobación envía peticiones. `npm test` corre:
 
 - `check:spec-public`: `spec/openapi.yaml` es el contrato público.
-- `validate`: cada petición coincide con su operación del spec: método, ruta, parámetros de consulta, cabeceras, campos del cuerpo, campos obligatorios, modo de autenticación, estados que se verifican y docs.
-- `check:coverage`: la colección cubre las 75 operaciones de máquina a máquina del spec.
+- `validate`: cada petición coincide con su operación del spec: método, ruta, parámetros de consulta, cabeceras, campos del cuerpo, campos obligatorios, modo de autenticación, estados que se verifican y docs. La cabecera `X-View-As`, exclusiva del panel de administración, queda fuera de la colección.
+- `check:coverage`: la colección cubre las 76 operaciones de máquina a máquina del spec.
 - `check:prose`: el texto es llano y no usa rayas largas.
 - `check:postman-fresh`: la colección y el entorno de Postman coinciden con lo que produce el generador.
 

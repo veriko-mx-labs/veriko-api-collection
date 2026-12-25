@@ -44,6 +44,9 @@ const DESTRUCTIVE_OPERATIONS = new Set([
   'cancelValidationRetries',
 ]);
 const QUOTA_OPERATIONS = new Set(['validateDirect', 'validateOcr']);
+// Headers of the spec that the collection leaves out, in lower case.
+// `X-View-As` only serves the administration panel.
+const EXCLUDED_HEADERS = new Set(['x-view-as']);
 const BUILT_IN_VARIABLES = /^(base_url|api_key|\$randomUUID|process\.env\..+)$/;
 
 function fail(request, message) {
@@ -113,11 +116,14 @@ for (const request of requests) {
   // Headers.
   const declaredHeaders = parameters.filter((p) => p.in === 'header');
   for (const header of request.allHeaders) {
-    if (!declaredHeaders.some((p) => p.name.toLowerCase() === header.name.toLowerCase())) {
+    if (EXCLUDED_HEADERS.has(header.name.toLowerCase())) {
+      fail(request, `header \`${header.name}\` does not belong in the collection`);
+    } else if (!declaredHeaders.some((p) => p.name.toLowerCase() === header.name.toLowerCase())) {
       fail(request, `header \`${header.name}\` is not declared for ${template}`);
     }
   }
   for (const p of declaredHeaders) {
+    if (EXCLUDED_HEADERS.has(p.name.toLowerCase())) continue;
     const present = request.allHeaders.find(
       (header) => header.name.toLowerCase() === p.name.toLowerCase(),
     );

@@ -1,0 +1,38 @@
+meta {
+  name: Listar las peticiones con clave de API
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/api/requests
+  body: none
+  auth: inherit
+}
+
+params:query {
+  ~page: 1
+  ~per_page: 25
+}
+
+tests {
+  test("responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  Lista las peticiones autenticadas con clave de API, de la más reciente a la más antigua, incluidas las del Playground y las que respondieron con error. Cada fila trae `created_at`, `method`, `endpoint`, `response_status`, `processing_time_ms` e `is_playground`, y `meta.pagination` trae el total.
+
+  Parámetros de consulta:
+  - `page` (opcional): Página que se pide, desde `1` (predeterminado).
+  - `per_page` (opcional): Filas por página, entre `1` y `100`; el valor predeterminado es `25`.
+
+  Referencia: https://docs.veriko.mx/es/v1/usage/list-api-requests
+  Guía: https://docs.veriko.mx/es/how-to/monitor-usage
+}

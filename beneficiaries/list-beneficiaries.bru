@@ -12,6 +12,11 @@ get {
 
 params:query {
   ~with_archived: 0
+  ~page: 1
+  ~per_page: 50
+  ~q: Proveedor ABC
+  ~banks: 40012,40002
+  ~date: 2026-04-01
 }
 
 tests {
@@ -26,10 +31,15 @@ settings {
 }
 
 docs {
-  Lista las cuentas de beneficiarios guardadas: CLABE, tarjeta y celular (DiMo). La lista no va paginada.
+  Lista las cuentas de beneficiarios guardadas: CLABE, tarjeta y celular (DiMo). La lista va paginada y `meta.pagination` trae el total.
 
   Parámetros de consulta:
   - `with_archived` (opcional): Filtro de archivados: vacío u omitido = todas; `0` = sólo activas; `1` = sólo archivadas.
+  - `page` (opcional): Página que se pide, desde `1` (predeterminado).
+  - `per_page` (opcional): Beneficiarios por página, entre `1` y `100`; el valor predeterminado es `50`.
+  - `q` (opcional): Búsqueda en el alias, el nombre del banco o el número de cuenta.
+  - `banks` (opcional): Claves de banco separadas por coma; devuelve sólo los beneficiarios de esos bancos.
+  - `date` (opcional): Día de alta (`YYYY-MM-DD`) en la zona horaria de la cuenta.
 
   Referencia: https://docs.veriko.mx/es/v1/beneficiaries/list-beneficiaries
   Guía: https://docs.veriko.mx/es/how-to/manage-beneficiaries

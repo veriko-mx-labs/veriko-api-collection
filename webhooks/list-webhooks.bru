@@ -10,6 +10,12 @@ get {
   auth: inherit
 }
 
+params:query {
+  ~page: 1
+  ~per_page: 50
+  ~q: webhook.example.com
+}
+
 tests {
   test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
@@ -23,6 +29,11 @@ settings {
 
 docs {
   Lista los endpoints registrados con su estado y los eventos a los que se suscriben. No incluye el secreto.
+
+  Parámetros de consulta:
+  - `page` (opcional): Página que se pide, desde `1` (predeterminado).
+  - `per_page` (opcional): Endpoints por página, entre `1` y `100`; el valor predeterminado es `50`.
+  - `q` (opcional): Búsqueda en la URL y la descripción del endpoint, hasta 100 caracteres.
 
   Referencia: https://docs.veriko.mx/es/v1/webhooks/list-webhooks
   Guía: https://docs.veriko.mx/es/how-to/set-up-webhooks

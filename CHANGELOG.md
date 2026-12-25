@@ -6,8 +6,8 @@ Formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); las vers
 
 ### Agregado
 
-- Una petición para cada una de las 75 operaciones de máquina a máquina de la API, en una carpeta por etiqueta: `validations`, `beneficiaries` (con `imports/`), `webhooks`, `finance` (con `cep-exports/`), `usage`, `insights`, `users`, `public`, `banxico-status`, `plans`, `billing` y `dashboard`.
-- Variantes de `POST /v1/validate` y `POST /v1/validate-ocr`: en cola con `?async=1`, idempotente con `Idempotency-Key` e imagen enviada en base64.
+- Una petición para cada una de las 76 operaciones de máquina a máquina de la API, en una carpeta por etiqueta: `validations`, `beneficiaries` (con `imports/`), `webhooks`, `finance` (con `cep-exports/`), `usage`, `insights`, `users`, `public`, `banxico-status`, `plans`, `billing` y `dashboard`.
+- Variantes de `POST /v1/validate` y `POST /v1/validate-ocr`: en cola con `?async=1`, idempotente con `Idempotency-Key`, corrección con `source_validation_id` e imagen enviada en base64.
 - Sondeo que respeta `Retry-After` y `meta.next_poll_after_seconds`, envía `If-None-Match` y se detiene en cualquiera de los siete estados finales.
 - Manejo de la respuesta `202` con `meta.async_reason: sync_deadline` en la validación síncrona.
 - Todos los parámetros de consulta y las cabeceras de cada operación, desactivados cuando son opcionales.

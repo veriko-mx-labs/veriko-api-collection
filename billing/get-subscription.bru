@@ -10,6 +10,10 @@ get {
   auth: inherit
 }
 
+params:query {
+  ~session_id: cs_test_a1B2c3D4e5F6g7H8i9J0kL
+}
+
 tests {
   test("responde 200", function () {
     expect(res.getStatus()).to.equal(200);
@@ -23,6 +27,9 @@ settings {
 
 docs {
   Devuelve la suscripción activa de la cuenta. Si no tiene una, devuelve el plan predeterminado.
+
+  Parámetros de consulta:
+  - `session_id` (opcional): Sesión de Stripe Checkout por verificar; agrega `meta.checkout_session` a la respuesta.
 
   Referencia: https://docs.veriko.mx/es/v1/billing/billing-get-subscription
   Guía: https://docs.veriko.mx/es/how-to/manage-my-subscription
