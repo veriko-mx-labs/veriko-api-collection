@@ -13,7 +13,7 @@ info:
     Las integraciones programáticas se autentican mediante una clave de API (`Authorization: Bearer veriko_…`).
 
     Aviso de seguridad: no se ha autorizado ninguna prueba de seguridad, escaneo ni prueba de penetración de terceros sobre esta API. El aviso completo y el contacto para reportar vulnerabilidades están en `/.well-known/security.txt`.
-  version: 1.438.0
+  version: 1.461.5
   contact:
     name: Veriko Support
     email: soporte@veriko.mx
@@ -828,6 +828,40 @@ paths:
                         format: ISO 8601
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: '`payment_pending`: la suscripción tiene un cobro sin pagar y no hay validaciones hasta que se pague. No trae `Retry-After`: reintentar no lo resuelve.'
+          x-translations:
+            en:
+              description: '`payment_pending`: the subscription has an unpaid charge and there are no validations until it is paid. It carries no `Retry-After`: retrying does not fix it.'
+              examples:
+                payment_pending:
+                  value:
+                    errors:
+                      - detail: Your last payment has not been collected. Validations for the new period open once you pay.
+                        hint: Update your payment method. Your quota opens on its own once the charge is confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payment_pending:
+                  summary: Pago pendiente
+                  x-translations:
+                    en:
+                      summary: Payment pending
+                  value:
+                    errors:
+                      - status: '402'
+                        code: payment_pending
+                        detail: Tu último pago no se ha cobrado. Las validaciones del periodo nuevo se abren al pagar.
+                        hint: Actualiza tu método de pago; al confirmarse el cobro, la cuota se abre sola.
+                    meta:
+                      version: 1.443.0
+                      api_version: v1
+                      request_id: b7c2d9e4f1a35806c4d2e9f0
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
@@ -2646,6 +2680,40 @@ paths:
                         format: ISO 8601
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: '`payment_pending`: la suscripción tiene un cobro sin pagar y no hay validaciones hasta que se pague. No trae `Retry-After`: reintentar no lo resuelve.'
+          x-translations:
+            en:
+              description: '`payment_pending`: the subscription has an unpaid charge and there are no validations until it is paid. It carries no `Retry-After`: retrying does not fix it.'
+              examples:
+                payment_pending:
+                  value:
+                    errors:
+                      - detail: Your last payment has not been collected. Validations for the new period open once you pay.
+                        hint: Update your payment method. Your quota opens on its own once the charge is confirmed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                payment_pending:
+                  summary: Pago pendiente
+                  x-translations:
+                    en:
+                      summary: Payment pending
+                  value:
+                    errors:
+                      - status: '402'
+                        code: payment_pending
+                        detail: Tu último pago no se ha cobrado. Las validaciones del periodo nuevo se abren al pagar.
+                        hint: Actualiza tu método de pago; al confirmarse el cobro, la cuota se abre sola.
+                    meta:
+                      version: 1.443.0
+                      api_version: v1
+                      request_id: b7c2d9e4f1a35806c4d2e9f0
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
@@ -14154,6 +14222,7 @@ paths:
                           threshold: ok
                           quota_kind: cycle
                           renews: true
+                          payment_pending: false
                           billing_model: tiered
                           overage_enabled: false
                           included_validations: null
@@ -14199,6 +14268,7 @@ paths:
                           threshold: ok
                           quota_kind: cycle
                           renews: true
+                          payment_pending: false
                           billing_model: free
                           overage_enabled: false
                           included_validations: null
@@ -16787,7 +16857,7 @@ paths:
         el cuerpo de la respuesta recortado. Aquí no va `endpoint_url`: esa
         columna sólo va en `GET /v1/webhooks/deliveries`.
 
-        Sin registros, `total_pages` vale `0`. Las entregas se conservan 90 días.
+        Sin registros, `total_pages` vale `0`. Las entregas se conservan 6 meses.
       operationId: listWebhookDeliveries
       externalDocs:
         url: https://docs.veriko.mx/how-to/set-up-webhooks
@@ -16897,7 +16967,7 @@ paths:
             the cut response body. `endpoint_url` is not here: that column only
             appears on `GET /v1/webhooks/deliveries`.
 
-            With no records, `total_pages` is `0`. Deliveries are kept for 90 days.
+            With no records, `total_pages` is `0`. Deliveries are kept for 6 months.
       security:
         - ApiKeyAuth: []
   /webhooks/{id}/deliveries/export:
@@ -17268,7 +17338,7 @@ paths:
       description: |-
         Devuelve las entregas de todos los endpoints webhook de la organización
         activa, de la más reciente a la más antigua. Las entregas se conservan
-        90 días.
+        6 meses.
 
         Acepta búsqueda con `q` y filtros por endpoint, estado, evento,
         validación, código HTTP, fechas, intento y tiempo de respuesta. Un valor
@@ -17492,7 +17562,7 @@ paths:
           summary: List deliveries across all endpoints
           description: |-
             Returns the deliveries of every webhook endpoint in the active
-            organization, newest first. Deliveries are kept for 90 days.
+            organization, newest first. Deliveries are kept for 6 months.
 
             It takes a text search (`q`) and filters by endpoint, status, event,
             validation, HTTP code, dates, attempt and response time. An invalid
@@ -18124,6 +18194,7 @@ paths:
                         threshold: ok
                         quota_kind: cycle
                         renews: true
+                        payment_pending: false
                         billing_model: tiered
                         overage_enabled: false
                         included_validations: null
@@ -18156,6 +18227,7 @@ paths:
                         threshold: warn
                         quota_kind: cycle
                         renews: true
+                        payment_pending: false
                         billing_model: tiered
                         overage_enabled: false
                         included_validations: null
@@ -22772,6 +22844,7 @@ paths:
                         resets_at: '2026-05-01T00:00:00Z'
                         quota_kind: cycle
                         renews: true
+                        payment_pending: false
                       version: 1.418.0
                       api_version: v1
                       request_id: a1b2c3d4e5f66f5e4d3c2b1a
@@ -22833,6 +22906,7 @@ paths:
                         resets_at: '2026-05-01T00:00:00Z'
                         quota_kind: cycle
                         renews: true
+                        payment_pending: false
                       version: 1.418.0
                       api_version: v1
                       request_id: b2c3d4e5f6a77f6e5d4c3b2a
@@ -25866,7 +25940,7 @@ components:
             Cuentas entre las que está la receptora, en lugar de
             `beneficiary_account`; juntas responden `422` con
             `account_and_candidates_mutually_exclusive`. De 2 al máximo vigente
-            (3 por defecto, nunca más de 10; el exceso informa `meta.max`):
+            (5 por defecto, nunca más de 10; el exceso informa `meta.max`):
             CLABE, tarjeta o celular DiMo, sin repetidas.
 
             Cuesta una sola unidad de cuota; la ganadora va completa en
@@ -25882,7 +25956,7 @@ components:
                 Accounts among which the receiving one is, instead of
                 `beneficiary_account`; together they respond `422` with
                 `account_and_candidates_mutually_exclusive`. From 2 up to
-                the current maximum (3 by default, never over 10; an excess
+                the current maximum (5 by default, never over 10; an excess
                 reports `meta.max`): CLABE, card, or DiMo phone, no repeats.
 
                 It costs a single quota unit; the winner travels in full in
@@ -27343,7 +27417,8 @@ components:
                     - created_at
                   description: |-
                     Validación previa de la misma organización que confirmó la misma
-                    clave de rastreo; sólo aparece cuando existe una `valid` o
+                    clave de rastreo, sea la del comprobante o la que confirma el
+                    CEP; sólo aparece cuando existe una `valid` o
                     `returned`. Permite no liberar dos pedidos por un solo pago, pero
                     no confirma que el importe o la cuenta coincidan.
 
@@ -27374,7 +27449,8 @@ components:
                     en:
                       description: |-
                         Earlier validation from the same organization that confirmed
-                        the same tracking key; it only appears when a `valid` or
+                        the same tracking key, whether from the receipt or
+                        confirmed by the CEP; it only appears when a `valid` or
                         `returned` one exists. It helps avoid releasing two orders
                         for one payment, but does not confirm that the amount or the
                         account match.
@@ -27497,6 +27573,23 @@ components:
                         The sent account prevails and is the one queried; it carries
                         only the last 4 digits of each. It does not change the
                         verdict.
+                sender_account_check:
+                  type: string
+                  enum:
+                    - mismatch
+                  description: |-
+                    Resultado de cotejar la cuenta de origen del comprobante con la
+                    del CEP. Sólo aparece en validaciones de comprobante, o en sus
+                    correcciones, `valid` o `returned` cuando no coincide
+                    (`mismatch`). No cambia el veredicto.
+                  example: mismatch
+                  x-translations:
+                    en:
+                      description: |-
+                        Result of comparing the sender account on the receipt with the
+                        one in the CEP. It only appears on receipt validations, or
+                        their corrections, that are `valid` or `returned` when it does
+                        not match (`mismatch`). It does not change the verdict.
                 truncated_fields:
                   type: array
                   description: |-
@@ -27702,10 +27795,10 @@ components:
                         - settled
                         - reversed
                         - checked_at
-                      description: Estado oficial del pago la última vez que se consultó. Sólo aparece cuando Banxico lo informó; su ausencia no indica que el pago esté liquidado.
+                      description: Estado oficial del pago la última vez que se consultó. Sólo aparece cuando Banxico lo informó; su ausencia no indica que el pago esté liquidado. En una validación `cep_unavailable`, `settled=true` indica que el pago está liquidado y sólo falta su comprobante.
                       x-translations:
                         en:
-                          description: Official payment status the last time it was queried. It only appears when Banxico reported it; its absence does not mean that the payment is settled.
+                          description: Official payment status the last time it was queried. It only appears when Banxico reported it; its absence does not mean that the payment is settled. In a `cep_unavailable` validation, `settled=true` means that the payment is settled and only its receipt is missing.
                       properties:
                         code:
                           type: string
@@ -28349,7 +28442,7 @@ components:
             Cuentas entre las que está la receptora, en lugar de
             `beneficiary_account`; juntas responden `422` con
             `account_and_candidates_mutually_exclusive`. De 2 al máximo vigente
-            (3 por defecto, nunca más de 10; el exceso informa `meta.max`):
+            (5 por defecto, nunca más de 10; el exceso informa `meta.max`):
             CLABE, tarjeta o celular DiMo, sin repetidas.
 
             Tiene prioridad sobre la cuenta leída. Cuesta una sola unidad de cuota; la ganadora
@@ -28366,7 +28459,7 @@ components:
                 Accounts among which the receiving one is, instead of
                 `beneficiary_account`; together they respond `422` with
                 `account_and_candidates_mutually_exclusive`. From 2 up to
-                the current maximum (3 by default, never over 10; an excess
+                the current maximum (5 by default, never over 10; an excess
                 reports `meta.max`): CLABE, card, or DiMo phone, no repeats.
 
                 It takes priority over the account read. It costs a single quota unit; the winner
@@ -31723,6 +31816,7 @@ components:
                     - threshold
                     - quota_kind
                     - renews
+                    - payment_pending
                   properties:
                     percentage:
                       type: number
@@ -31761,6 +31855,13 @@ components:
                       x-translations:
                         en:
                           description: '`true` when the quota replenishes at the start of the next cycle; `false` when `quota_kind` is `trial`.'
+                    payment_pending:
+                      type: boolean
+                      description: '`true` cuando la suscripción tiene un cobro sin pagar (`past_due`): `limit` es `0` y validar responde `402 payment_pending` hasta que se pague.'
+                      example: false
+                      x-translations:
+                        en:
+                          description: '`true` when the subscription has an unpaid charge (`past_due`): `limit` is `0` and validating returns `402 payment_pending` until it is paid.'
             recent_requests:
               type: array
               maxItems: 15
@@ -32370,7 +32471,7 @@ components:
           description: |-
             Estado del ciclo de vida de la suscripción — `active`: Activa;
             `trialing`: En periodo de prueba; `past_due`: Con un cobro vencido y
-            acceso todavía habilitado.
+            sin cuota hasta el pago.
 
             `canceled`: Terminada; `unpaid`: Con cobros fallidos y sin acceso;
             `incomplete`: Primer pago pendiente; `incomplete_expired`: Primer pago
@@ -32380,8 +32481,8 @@ components:
             en:
               description: |-
                 Subscription lifecycle state — `active`: Active; `trialing`: In a
-                trial period; `past_due`: Payment overdue with access still
-                enabled.
+                trial period; `past_due`: Payment overdue with no quota until
+                paid.
 
                 `canceled`: Ended; `unpaid`: Failed payments with no access;
                 `incomplete`: First payment pending; `incomplete_expired`: First
@@ -33273,10 +33374,10 @@ components:
           description: 'Test-delivery result: receiver response, latency, or error.'
     WebhookDelivery:
       type: object
-      description: Recurso JSON:API de una entrega de webhook, con receptor, intento, respuesta y estado. Las entregas se conservan 90 días.
+      description: Recurso JSON:API de una entrega de webhook, con receptor, intento, respuesta y estado. Las entregas se conservan 6 meses.
       x-translations:
         en:
-          description: JSON:API resource for a webhook delivery, with receiver, attempt, response, and status. Deliveries are kept for 90 days.
+          description: JSON:API resource for a webhook delivery, with receiver, attempt, response, and status. Deliveries are kept for 6 months.
       allOf:
         - $ref: '#/components/schemas/JsonApiResourceBase'
         - type: object
@@ -33921,6 +34022,7 @@ components:
         - threshold
         - quota_kind
         - renews
+        - payment_pending
         - billing_model
         - overage_enabled
         - included_validations
@@ -34022,6 +34124,13 @@ components:
           x-translations:
             en:
               description: '`true` when the quota replenishes at the start of the next cycle; `false` when `quota_kind` is `trial`.'
+        payment_pending:
+          type: boolean
+          description: '`true` cuando la suscripción tiene un cobro sin pagar (`past_due`): `limit` es `0` y validar responde `402 payment_pending` hasta que se pague.'
+          example: false
+          x-translations:
+            en:
+              description: '`true` when the subscription has an unpaid charge (`past_due`): `limit` is `0` and validating returns `402 payment_pending` until it is paid.'
         billing_model:
           type: string
           enum:
@@ -35826,10 +35935,10 @@ components:
                         - active
                         - trialing
                         - past_due
-                      description: 'Estado de la suscripción activa — `active`: Activa; `trialing`: En periodo de prueba; `past_due`: Con un cobro vencido y acceso todavía habilitado.'
+                      description: 'Estado de la suscripción activa — `active`: Activa; `trialing`: En periodo de prueba; `past_due`: Con un cobro vencido y sin cuota hasta el pago.'
                       x-translations:
                         en:
-                          description: 'Active subscription state — `active`: Active; `trialing`: In a trial period; `past_due`: Payment overdue with access still enabled.'
+                          description: 'Active subscription state — `active`: Active; `trialing`: In a trial period; `past_due`: Payment overdue with no quota until paid.'
     BillingSubscriptionQuotaMeta:
       type: object
       description: Resumen de cuota del ciclo activo, en `meta.quota`.
@@ -35852,6 +35961,7 @@ components:
         - resets_at
         - quota_kind
         - renews
+        - payment_pending
       properties:
         plan_slug:
           type: string
@@ -35982,6 +36092,13 @@ components:
           x-translations:
             en:
               description: '`true` when the quota replenishes at the next cycle. `false` when `quota_kind=trial`.'
+        payment_pending:
+          type: boolean
+          description: '`true` cuando la suscripción tiene un cobro sin pagar (`past_due`): `limit` es `0` y validar responde `402 payment_pending` hasta que se pague.'
+          example: false
+          x-translations:
+            en:
+              description: '`true` when the subscription has an unpaid charge (`past_due`): `limit` is `0` and validating returns `402 payment_pending` until it is paid.'
     BillingSubscriptionResponse:
       type: object
       description: Suscripción activa y resumen de cuota de la cuenta.
@@ -36374,10 +36491,10 @@ components:
           required:
             - id
             - created_at
-          description: Validación anterior `valid` o `returned` de la misma organización con la misma clave de rastreo. Permite no liberar dos pedidos por un solo pago, pero no confirma que el importe o la cuenta coincidan. Sólo aparece cuando existe una.
+          description: Validación anterior `valid` o `returned` de la misma organización con la misma clave de rastreo, sea la del comprobante o la que confirma el CEP. Permite no liberar dos pedidos por un solo pago, pero no confirma que el importe o la cuenta coincidan. Sólo aparece cuando existe una.
           x-translations:
             en:
-              description: Earlier `valid` or `returned` validation from the same organization with the same tracking key. It helps avoid releasing two orders for one payment, but does not confirm that the amount or the account match. It only appears when one exists.
+              description: Earlier `valid` or `returned` validation from the same organization with the same tracking key, whether from the receipt or confirmed by the CEP. It helps avoid releasing two orders for one payment, but does not confirm that the amount or the account match. It only appears when one exists.
           properties:
             id:
               type: string
@@ -36396,6 +36513,15 @@ components:
               x-translations:
                 en:
                   description: Date and time the earlier validation was created, in ISO 8601 UTC. `null` when it was not recorded.
+        sender_account_check:
+          type: string
+          enum:
+            - mismatch
+          example: mismatch
+          description: Resultado de cotejar la cuenta de origen del comprobante con la del CEP. Sólo aparece en validaciones de comprobante, o en sus correcciones, `valid` o `returned` cuando no coincide (`mismatch`). No cambia el veredicto.
+          x-translations:
+            en:
+              description: Result of comparing the sender account on the receipt with the one in the CEP. It only appears on receipt validations, or their corrections, that are `valid` or `returned` when it does not match (`mismatch`). It does not change the verdict.
         corrected_from:
           type: object
           required:
@@ -38105,7 +38231,7 @@ components:
         `403`. La clave de otra persona de la organización responde `422`
         `idempotency_key_reused`.
 
-        No se guardan las respuestas `5xx`, `429`, `428`, `412`, `408`, `401` ni
+        No se guardan las respuestas `5xx`, `429`, `428`, `412`, `408`, `401`, `402` ni
         `403`: el reintento se ejecuta de verdad, así que tras un `412` o un `428`
         basta corregir `If-Match` y repetir con la misma clave. Las demás `4xx` de
         la operación (`400`, `404`, `409`, `422`, entre otras) sí se guardan y se
@@ -38131,7 +38257,7 @@ components:
             `401` or `403`. A key created by another person in the organization
             responds `422` `idempotency_key_reused`.
 
-            `5xx`, `429`, `428`, `412`, `408`, `401` and `403` responses are not
+            `5xx`, `429`, `428`, `412`, `408`, `401`, `402` and `403` responses are not
             stored: the retry is processed for real, so after a `412` or a `428` you
             can fix `If-Match` and retry with the same key. The other `4xx` responses
             from the operation (`400`, `404`, `409`, `422`, among others) are stored
