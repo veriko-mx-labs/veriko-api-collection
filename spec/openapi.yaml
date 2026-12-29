@@ -13,7 +13,7 @@ info:
     Las integraciones programáticas se autentican mediante una clave de API (`Authorization: Bearer veriko_…`).
 
     Aviso de seguridad: no se ha autorizado ninguna prueba de seguridad, escaneo ni prueba de penetración de terceros sobre esta API. El aviso completo y el contacto para reportar vulnerabilidades están en `/.well-known/security.txt`.
-  version: 1.461.5
+  version: 1.464.0
   contact:
     name: Veriko Support
     email: soporte@veriko.mx
@@ -2886,6 +2886,11 @@ paths:
                     errors:
                       - detail: Some data needs fixing.
                       - detail: The receipt hides the account and we could not identify it.
+                clabe_receiver_mismatch:
+                  value:
+                    errors:
+                      - detail: Some data needs fixing.
+                      - detail: The CLABE belongs to BANREGIO (40058), not to BBVA MEXICO (40012).
                 preflight_failed:
                   value:
                     errors:
@@ -3645,6 +3650,28 @@ paths:
                       version: 1.422.0
                       api_version: v1
                       request_id: 49e00f0ce73b49e00f0ce73b
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
+                clabe_receiver_mismatch:
+                  summary: La cuenta enviada no es del banco que muestra el comprobante
+                  x-translations:
+                    en:
+                      summary: The sent account is not at the bank shown on the receipt
+                  value:
+                    errors:
+                      - status: '422'
+                        code: preflight_failed
+                        detail: Hay datos por corregir.
+                      - status: '422'
+                        code: clabe_receiver_mismatch
+                        detail: La CLABE es de BANREGIO (40058), no de BBVA MEXICO (40012).
+                        source:
+                          pointer: /data/attributes/receiver_bank
+                    meta:
+                      version: 1.422.0
+                      api_version: v1
+                      request_id: 3b7d20c94e613b7d20c94e61
                       datetime:
                         timezone: UTC
                         format: ISO 8601
@@ -27547,6 +27574,10 @@ components:
                     validaciones `ocr` con `beneficiary_account` enviada. Prevalece
                     la enviada, que es la consultada; sólo trae los
                     últimos 4 dígitos de cada una. No cambia el veredicto.
+
+                    Entre una tarjeta y una CLABE sólo aparece si el comprobante
+                    muestra la cuenta completa y su banco, y éste no es el de la
+                    cuenta enviada.
                   properties:
                     sent_last4:
                       type: string
@@ -27573,6 +27604,10 @@ components:
                         The sent account prevails and is the one queried; it carries
                         only the last 4 digits of each. It does not change the
                         verdict.
+
+                        Between a card and a CLABE it only appears when the
+                        receipt shows the complete account and its bank, and that
+                        bank is not the one of the sent account.
                 sender_account_check:
                   type: string
                   enum:
