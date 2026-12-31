@@ -13,7 +13,7 @@ info:
     Las integraciones programáticas se autentican mediante una clave de API (`Authorization: Bearer veriko_…`).
 
     Aviso de seguridad: no se ha autorizado ninguna prueba de seguridad, escaneo ni prueba de penetración de terceros sobre esta API. El aviso completo y el contacto para reportar vulnerabilidades están en `/.well-known/security.txt`.
-  version: 1.464.1
+  version: 1.466.0
   contact:
     name: Veriko Support
     email: soporte@veriko.mx
@@ -4238,10 +4238,10 @@ paths:
                         format: ISO 8601
                       retry_after: 45
         '502':
-          description: Fallo al consultar Banxico (`banxico_error`) o al procesar el comprobante con OCR (`ocr_error`). Trae `meta.validation_id`.
+          description: Fallo al consultar Banxico (`banxico_error`) o al procesar el comprobante con OCR (`ocr_error`). `ocr_served_pending` indica una lectura ya respondida, pendiente de confirmación; no la reenvíes. Trae `meta.validation_id`.
           x-translations:
             en:
-              description: Failure querying Banxico (`banxico_error`) or processing the receipt with OCR (`ocr_error`). It carries `meta.validation_id`.
+              description: Failure querying Banxico (`banxico_error`) or processing the receipt with OCR (`ocr_error`). `ocr_served_pending` indicates an already answered reading pending confirmation; do not submit it again. It carries `meta.validation_id`.
               examples:
                 banxico_error:
                   value:
@@ -4251,6 +4251,10 @@ paths:
                   value:
                     errors:
                       - detail: OCR processing failed.
+                ocr_served_pending:
+                  value:
+                    errors:
+                      - detail: OCR responded, but the result has not yet been confirmed for this operation. Do not submit the same reading again.
           content:
             application/json:
               schema:
@@ -4284,6 +4288,21 @@ paths:
                       - status: '502'
                         code: ocr_error
                         detail: El procesamiento OCR falló.
+                    meta:
+                      version: 1.422.0
+                      api_version: v1
+                      request_id: c2a2b3c4d5e6f7a8b9c0d1e2
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
+                      validation_id: f47ac10b-58cc-4372-a567-0e02b2c3d479
+                ocr_served_pending:
+                  summary: ocr_served_pending
+                  value:
+                    errors:
+                      - status: '502'
+                        code: ocr_served_pending
+                        detail: El OCR respondió, pero el resultado aún no se ha confirmado en esta operación. No vuelvas a enviar la misma lectura.
                     meta:
                       version: 1.422.0
                       api_version: v1
