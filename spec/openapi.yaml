@@ -13,7 +13,7 @@ info:
     Las integraciones programáticas se autentican mediante una clave de API (`Authorization: Bearer veriko_…`).
 
     Aviso de seguridad: no se ha autorizado ninguna prueba de seguridad, escaneo ni prueba de penetración de terceros sobre esta API. El aviso completo y el contacto para reportar vulnerabilidades están en `/.well-known/security.txt`.
-  version: 1.466.0
+  version: 1.469.1
   contact:
     name: Veriko Support
     email: soporte@veriko.mx
@@ -2886,6 +2886,16 @@ paths:
                     errors:
                       - detail: Some data needs fixing.
                       - detail: The receipt hides the account and we could not identify it.
+                tracking_key_truncated:
+                  value:
+                    errors:
+                      - detail: Some data needs fixing.
+                      - detail: The tracking key is missing at least one character. Send the complete one.
+                tracking_key_invalid_length:
+                  value:
+                    errors:
+                      - detail: Some data needs fixing.
+                      - detail: BBVA MEXICO tracking keys have 24 characters; this one has 22 and is incomplete.
                 clabe_receiver_mismatch:
                   value:
                     errors:
@@ -3650,6 +3660,50 @@ paths:
                       version: 1.422.0
                       api_version: v1
                       request_id: 49e00f0ce73b49e00f0ce73b
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
+                tracking_key_truncated:
+                  summary: Clave de rastreo cortada en el comprobante, sin referencia
+                  x-translations:
+                    en:
+                      summary: Tracking key cut off on the receipt, with no reference
+                  value:
+                    errors:
+                      - status: '422'
+                        code: preflight_failed
+                        detail: Hay datos por corregir.
+                      - status: '422'
+                        code: tracking_key_truncated
+                        detail: A la clave de rastreo le falta al menos un carácter. Envía la completa.
+                        source:
+                          pointer: /data/attributes/tracking_key
+                    meta:
+                      version: 1.422.0
+                      api_version: v1
+                      request_id: 5c1f0e7a92d45c1f0e7a92d4
+                      datetime:
+                        timezone: UTC
+                        format: ISO 8601
+                tracking_key_invalid_length:
+                  summary: Clave de rastreo leída con longitud inválida, sin referencia
+                  x-translations:
+                    en:
+                      summary: Tracking key read with an invalid length, with no reference
+                  value:
+                    errors:
+                      - status: '422'
+                        code: preflight_failed
+                        detail: Hay datos por corregir.
+                      - status: '422'
+                        code: tracking_key_invalid_length
+                        detail: 'Las claves de BBVA MEXICO tienen 24 caracteres y esta tiene 22: está incompleta.'
+                        source:
+                          pointer: /data/attributes/tracking_key
+                    meta:
+                      version: 1.422.0
+                      api_version: v1
+                      request_id: b83d61f4a7c0b83d61f4a7c0
                       datetime:
                         timezone: UTC
                         format: ISO 8601
@@ -27652,8 +27706,9 @@ components:
                     nunca lleva los puntos: queda en `null` cuando el corte está en
                     medio o afecta a importe, fecha u hora.
 
-                    Una clave cortada no se consulta (`tracking_key_truncated` sin
-                    referencia) y una referencia cortada se descarta.
+                    Una clave cortada no se consulta: sin referencia, la validación
+                    termina en `failed` con `tracking_key_truncated` en
+                    `field_errors`. Una referencia cortada se descarta.
                   items:
                     type: object
                     required:
@@ -27716,8 +27771,9 @@ components:
                         the ellipsis: it is `null` when the cut is in the middle or
                         affects the amount, date, or time.
 
-                        A cut-off key is not queried (`tracking_key_truncated` with
-                        no reference) and a cut-off reference is discarded.
+                        A cut-off key is not queried: with no reference, the
+                        validation ends in `failed` with `tracking_key_truncated` in
+                        `field_errors`. A cut-off reference is discarded.
                 candidate_match:
                   type: object
                   required:
@@ -28091,9 +28147,9 @@ components:
                     Tras `not_found` puede señalar identidad, cuenta o importe sin
                     cambiar el veredicto ni acreditar el pago.
 
-                    `tracking_key_truncated` y `other_account_exists` no vienen del
-                    diagnóstico: con el primero no se consulta a Banxico ni se
-                    reintenta, y con el segundo no se indica la otra cuenta.
+                    `other_account_exists` no viene del diagnóstico ni indica la otra
+                    cuenta. `tracking_key_truncated` sólo aparece aquí en
+                    validaciones antiguas; hoy llega en `field_errors`.
                   x-translations:
                     en:
                       description: |-
@@ -28101,10 +28157,10 @@ components:
                         After `not_found` it can point to identity, account, or
                         amount without changing the verdict or proving payment.
 
-                        `tracking_key_truncated` and `other_account_exists` do not
-                        come from diagnosis: with the first, Banxico is not queried
-                        and there are no retries, and with the second, the other
-                        account is not disclosed.
+                        `other_account_exists` does not come from diagnosis and does
+                        not disclose the other account. `tracking_key_truncated` only
+                        appears here on old validations; it now arrives in
+                        `field_errors`.
                 field_errors:
                   type: array
                   description: |-
