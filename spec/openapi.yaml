@@ -13,7 +13,7 @@ info:
     Las integraciones programáticas se autentican mediante una clave de API (`Authorization: Bearer veriko_…`).
 
     Aviso de seguridad: no se ha autorizado ninguna prueba de seguridad, escaneo ni prueba de penetración de terceros sobre esta API. El aviso completo y el contacto para reportar vulnerabilidades están en `/.well-known/security.txt`.
-  version: 1.469.1
+  version: 1.471.2
   contact:
     name: Veriko Support
     email: soporte@veriko.mx
@@ -26431,6 +26431,154 @@ components:
           x-translations:
             en:
               description: 'Source attribution for the connection periods: the public page of Banco de México''s SPEI® connection monitor.'
+    PostingDeadline:
+      type: object
+      description: |-
+        Plazo legal de abono SPEI de la transferencia: hasta cuándo puede tardar
+        el reflejo en la cuenta beneficiaria según la clasificación por monto y
+        el tipo de receptor. Es un techo legal («a más tardar»), no una promesa:
+        el abono puede reflejarse antes y `deadline_at` no es la hora a la que
+        se abonará. Se calcula al asentar el veredicto y queda como foto: la
+        palanca del umbral o el valor UDI de mañana no reescriben lo declarado.
+        No cambia el veredicto del CEP ni el estado del pago: una operación
+        liquidada en el SPEI puede seguir sin reflejarse hasta este plazo.
+      x-translations:
+        en:
+          description: |-
+            Legal SPEI posting deadline for the transfer: how long the credit may
+            take to appear in the beneficiary account, by amount classification
+            and receiver type. It is a legal ceiling ("by"), not a promise: the
+            credit may appear earlier and `deadline_at` is not the time it will
+            post. It is computed when the verdict settles and kept as a snapshot:
+            tomorrow's threshold lever or UDI value does not rewrite what was
+            declared. It does not change the CEP verdict or the payment status:
+            a transfer settled in SPEI may still not show until this deadline.
+      required:
+        - low_value
+        - threshold_udis
+        - threshold_mxn
+        - udi_value
+        - udi_date
+        - receiver_code
+        - receiver_kind
+        - reference_at
+        - reference_source
+        - deadline_at
+        - basis
+      properties:
+        low_value:
+          type:
+            - boolean
+            - 'null'
+          description: '`true` cuando el monto no pasa el umbral de bajo valor (`threshold_mxn`); `false` cuando lo pasa. `null` cuando no se pudo clasificar: monto no confiable (`basis: amount_unknown`) o valor UDI no disponible (`basis: udi_unavailable`).'
+          example: true
+          x-translations:
+            en:
+              description: '`true` when the amount does not exceed the low-value threshold (`threshold_mxn`); `false` when it does. `null` when it could not be classified: unreliable amount (`basis: amount_unknown`) or UDI value unavailable (`basis: udi_unavailable`).'
+        threshold_udis:
+          type: number
+          description: Umbral de bajo valor en UDIS vigente al asentar el veredicto (palanca del panel; de fábrica 1,500). El monto se expresa contra este umbral, no contra una cifra en pesos fija.
+          example: 1500
+          x-translations:
+            en:
+              description: Low-value threshold in UDIs in effect when the verdict settled (panel lever; 1,500 by default). The amount is expressed against this threshold, not against a fixed peso figure.
+        threshold_mxn:
+          type:
+            - number
+            - 'null'
+          description: 'Equivalente en pesos del umbral: `threshold_udis` por el valor UDI del 1 de enero del año de la operación. `null` cuando ese valor UDI no está disponible.'
+          example: 13543.2
+          x-translations:
+            en:
+              description: 'Peso equivalent of the threshold: `threshold_udis` times the UDI value on January 1 of the operation year. `null` when that UDI value is unavailable.'
+        udi_value:
+          type:
+            - number
+            - 'null'
+          description: Valor de la UDI en pesos del 1 de enero del año de la operación, fijo todo el año para esta clasificación. `null` cuando no está disponible.
+          example: 9.028803
+          x-translations:
+            en:
+              description: UDI value in pesos on January 1 of the operation year, fixed all year for this classification. `null` when unavailable.
+        udi_date:
+          type:
+            - string
+            - 'null'
+          format: date
+          description: Fecha del valor UDI usado, el 1 de enero del año del pago. `null` cuando no está disponible.
+          example: '2027-01-01'
+          x-translations:
+            en:
+              description: Date of the UDI value used, January 1 of the payment year. `null` when unavailable.
+        receiver_code:
+          type:
+            - string
+            - 'null'
+          description: Código SPEI de la institución receptora con el que se clasificó. `null` cuando no se resolvió receptor.
+          example: '40012'
+          x-translations:
+            en:
+              description: SPEI code of the receiving institution used for the classification. `null` when no receiver was resolved.
+        receiver_kind:
+          type: string
+          enum:
+            - bank
+            - non_bank
+            - unknown
+          description: 'Tipo de receptor por prefijo del código — `bank`: banca múltiple (`40xxx`), con plazo de 5 segundos en bajo valor; `non_bank`: resto conocido (`90xxx`, `37xxx`), siempre con plazo grande; `unknown`: sin código o prefijo no reconocido, tratado con plazo grande.'
+          example: bank
+          x-translations:
+            en:
+              description: 'Receiver type by code prefix — `bank`: multiple banking (`40xxx`), with a 5-second deadline at low value; `non_bank`: other known receivers (`90xxx`, `37xxx`), always on the large deadline; `unknown`: no code or unrecognized prefix, treated on the large deadline.'
+        reference_at:
+          oneOf:
+            - $ref: '#/components/schemas/TimestampUTC'
+            - type: 'null'
+          description: Instante de referencia desde el que corre el plazo, en UTC. Sale de la jerarquía oficial (`reference_source`); nunca es la hora en que se pidió la validación. `null` sin hora confiable.
+          example: '2027-01-02T05:30:00Z'
+          x-translations:
+            en:
+              description: Reference instant the deadline runs from, in UTC. It comes from the official hierarchy (`reference_source`); it is never the time the validation was requested. `null` without a reliable time.
+        reference_source:
+          type:
+            - string
+            - 'null'
+          enum:
+            - banxico_processed
+            - banxico_received
+            - cep
+            - ocr
+            - null
+          description: 'De dónde salió `reference_at` — `banxico_processed`: hora oficial de procesamiento de Banxico; `banxico_received`: hora oficial de recepción de Banxico; `cep`: fecha de operación y hora del CEP; `ocr`: fecha y hora del comprobante con lectura confiable. `null` sin hora confiable.'
+          example: cep
+          x-translations:
+            en:
+              description: 'Where `reference_at` came from — `banxico_processed`: Banxico''s official processing time; `banxico_received`: Banxico''s official receipt time; `cep`: the CEP operation date and time; `ocr`: the receipt date and time with a reliable reading. `null` without a reliable time.'
+        deadline_at:
+          oneOf:
+            - $ref: '#/components/schemas/TimestampUTC'
+            - type: 'null'
+          description: 'Vencimiento del plazo de abono, en UTC: el reflejo puede llegar hasta este instante. Banco en bajo valor: 5 segundos desde `reference_at` a toda hora. Plazo grande: 30 segundos dentro del horario hábil (día hábil 06:00–18:00 hora del centro) y las 06:00 del siguiente día hábil fuera de él. `null` cuando no se declara plazo; `basis` dice por qué.'
+          example: '2027-01-04T12:00:00Z'
+          x-translations:
+            en:
+              description: 'Posting deadline expiry, in UTC: the credit may appear up to this instant. Bank at low value: 5 seconds from `reference_at` at any hour. Large deadline: 30 seconds inside business hours (business day 06:00–18:00 central time) and 06:00 on the next business day outside them. `null` when no deadline is declared; `basis` says why.'
+        basis:
+          type: string
+          enum:
+            - low_value_bank
+            - high_value_bank
+            - non_bank_receiver
+            - near_threshold
+            - amount_unknown
+            - udi_unavailable
+            - time_unknown
+            - calendar_uncovered
+          description: 'Qué regla produjo el resultado — `low_value_bank`: banco y bajo valor, plazo de 5 segundos; `high_value_bank`: banco y monto alto, plazo grande; `non_bank_receiver`: receptor no banco o desconocido, plazo grande sin importar el monto; `near_threshold`: monto a ±2 % del umbral, plazo grande por prudencia aunque clasifique bajo valor; `amount_unknown`: monto no confiable, sin clasificación ni plazo; `udi_unavailable`: sin valor UDI del 1 de enero y receptor banco, sin clasificación ni plazo; `time_unknown`: clasificación sí, sin hora confiable no hay plazo; `calendar_uncovered`: el calendario de días inhábiles no cubre el año, sin plazo.'
+          example: low_value_bank
+          x-translations:
+            en:
+              description: 'Which rule produced the result — `low_value_bank`: bank and low value, 5-second deadline; `high_value_bank`: bank and high amount, large deadline; `non_bank_receiver`: non-bank or unknown receiver, large deadline regardless of amount; `near_threshold`: amount within ±2% of the threshold, large deadline out of caution even if classified low value; `amount_unknown`: unreliable amount, no classification or deadline; `udi_unavailable`: no January 1 UDI value and a bank receiver, no classification or deadline; `time_unknown`: classified, but no reliable time means no deadline; `calendar_uncovered`: the non-business-day calendar does not cover the year, no deadline.'
     ValidationErrorCode:
       type: string
       description: |
@@ -27877,6 +28025,40 @@ components:
                         `normalization_warnings`. It does not change the CEP
                         verdict. In the validation list only the text travels; the
                         structured attribute goes in the detail and in webhooks.
+                posting_deadline:
+                  $ref: '#/components/schemas/PostingDeadline'
+                  description: |-
+                    Plazo legal de abono SPEI de la transferencia, calculado al
+                    asentar el veredicto. Aditivo: sólo aparece cuando la
+                    validación ya asentó veredicto con el campo activo; en
+                    validaciones anteriores no aparece. Es un techo («a más
+                    tardar»), no la hora a la que se abonará, y no cambia el
+                    veredicto: una operación liquidada puede seguir sin
+                    reflejarse hasta `deadline_at`. En la lista de validaciones
+                    no viaja; va en el detalle y en los webhooks `validation.*`.
+                  example:
+                    low_value: true
+                    threshold_udis: 1500
+                    threshold_mxn: 13543.2
+                    udi_value: 9.028803
+                    udi_date: '2027-01-01'
+                    receiver_code: '40012'
+                    receiver_kind: bank
+                    reference_at: '2027-01-02T05:30:00Z'
+                    reference_source: cep
+                    deadline_at: '2027-01-02T05:30:05Z'
+                    basis: low_value_bank
+                  x-translations:
+                    en:
+                      description: |-
+                        Legal SPEI posting deadline for the transfer, computed when
+                        the verdict settled. Additive: it only appears once the
+                        validation has settled a verdict with the field active; it
+                        does not appear on earlier validations. It is a ceiling
+                        ("by"), not the time it will post, and it does not change
+                        the verdict: a settled transfer may still not show until
+                        `deadline_at`. It does not travel in the validation list;
+                        it goes in the detail and in `validation.*` webhooks.
                 is_masked:
                   type: boolean
                   description: '`true` cuando la cuenta beneficiaria llegó enmascarada en el comprobante. Se omite en cualquier otro caso.'
@@ -27993,16 +28175,19 @@ components:
                             - dia_operacion
                             - future_date
                             - date_retry
+                            - reference_date
                           description: |-
                             Motivo del cambio de fecha — `clave_embedded_date`: Otra fecha en la clave de rastreo;
                             `cutoff_18h`: Cercanía al corte de las 18:00; `dia_operacion`: Fecha de operación en el comprobante;
-                            `future_date`: Siguiente día hábil en el comprobante; `date_retry`: Fecha no utilizable o sin pago.
+                            `future_date`: Siguiente día hábil en el comprobante; `date_retry`: Fecha no utilizable o sin pago;
+                            `reference_date`: Fecha escrita en la referencia numérica.
                           x-translations:
                             en:
                               description: |-
                                 Reason for the date change — `clave_embedded_date`: Another date in the tracking key;
                                 `cutoff_18h`: Close to the 18:00 cutoff; `dia_operacion`: Operation date on the receipt;
-                                `future_date`: Next business day on the receipt; `date_retry`: Date not usable or with no payment.
+                                `future_date`: Next business day on the receipt; `date_retry`: Date not usable or with no payment;
+                                `reference_date`: Date written in the numeric reference.
                           example: cutoff_18h
                     operationDate:
                       type: string
@@ -36540,6 +36725,24 @@ components:
           x-translations:
             en:
               description: 'SPEI connection health of the transfer''s banks, the same as in the detail (`GET /v1/validations/{id}`). It only travels when Banxico did not find the payment (`not_found`) and there is a finding — at the time of the transfer, now, or both —; with no finding it is not sent, and its absence does not claim the banks are connected. It does not change the CEP verdict: it explains the `not_found` and helps decide whether waiting and retrying is worthwhile.'
+        posting_deadline:
+          $ref: '#/components/schemas/PostingDeadline'
+          description: 'Plazo legal de abono SPEI de la transferencia, el mismo del detalle (`GET /v1/validations/{id}`). Viaja en todos los eventos `validation.*` cuando la validación ya asentó veredicto con el campo activo; sin snapshot no se envía. Es un techo («a más tardar»), no la hora a la que se abonará: sirve para saber hasta cuándo esperar el reflejo antes de tratarlo como problema.'
+          example:
+            low_value: false
+            threshold_udis: 1500
+            threshold_mxn: 13543.2
+            udi_value: 9.028803
+            udi_date: '2027-01-01'
+            receiver_code: '40012'
+            receiver_kind: bank
+            reference_at: '2027-01-02T05:30:00Z'
+            reference_source: cep
+            deadline_at: '2027-01-04T12:00:00Z'
+            basis: high_value_bank
+          x-translations:
+            en:
+              description: 'Legal SPEI posting deadline for the transfer, the same as in the detail (`GET /v1/validations/{id}`). It travels in every `validation.*` event once the validation has settled a verdict with the field active; without a snapshot it is not sent. It is a ceiling ("by"), not the time it will post: it says how long to wait for the credit before treating it as a problem.'
         client_ref:
           type: string
           minLength: 1
